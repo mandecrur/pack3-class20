@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase 20 &mdash; Ejercicios 17&ndash;24 (Grupo 3/4)</title>
+<style>
+
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap");
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#1a2744;--navy-mid:#243460;--gold:#c8922a;
+    --ink:#1c1c1e;--ink-2:#3a3a3c;--ink-3:#6e6e73;--rule:#d4d4d8;
+    --bg:#f7f6f2;--white:#fff;--green:#1a6640;--green-lt:#e6f4ec;
+    --red:#8b1a1a;--red-lt:#faeaea;
+  }
+  body{font-family:"Inter",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:0 0 4rem}
+
+  .exam-header{background:var(--navy);color:#fff;padding:1.75rem 2rem 1.5rem;position:relative}
+  .exam-header::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--gold)}
+  .hinner{max-width:820px;margin:0 auto;display:grid;grid-template-columns:1fr auto;align-items:start;gap:1.5rem}
+  .etag{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+  .etitle{font-family:"Crimson Pro",Georgia,serif;font-size:clamp(1.3rem,3vw,1.8rem);font-weight:600;line-height:1.2;margin-bottom:.3rem}
+  .esub{font-size:.8rem;color:rgba(255,255,255,.5);margin-bottom:1rem}
+  .meta-row{display:flex;flex-wrap:wrap;gap:.5rem}
+  .mpill{font-size:.7rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:.2rem .65rem;color:rgba(255,255,255,.65)}
+  .hcode{text-align:right}
+  .code-box{border:2px solid rgba(255,255,255,.25);padding:.5rem .9rem;text-align:center}
+  .code-top{font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:.25rem}
+  .code-val{font-family:"Crimson Pro",serif;font-size:1.35rem;font-weight:600;color:var(--gold);letter-spacing:.04em}
+  .code-year{font-size:.65rem;color:rgba(255,255,255,.35);margin-top:.2rem}
+
+  .prog-wrap{max-width:820px;margin:1.2rem auto 0;padding:0 2rem}
+  .prog-top{display:flex;justify-content:space-between;font-size:.7rem;color:var(--ink-3);margin-bottom:.3rem}
+  .prog-track{height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+  .prog-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s ease}
+
+  .dots{max-width:820px;margin:.9rem auto 0;padding:0 2rem;display:flex;gap:.4rem;flex-wrap:wrap}
+  .dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--rule);background:var(--white);font-size:.68rem;font-weight:600;color:var(--ink-3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0}
+  .dot.active{border-color:var(--navy);background:var(--navy);color:#fff}
+  .dot.ok{border-color:var(--green);background:var(--green-lt);color:var(--green)}
+  .dot.fail{border-color:var(--red);background:var(--red-lt);color:var(--red)}
+
+  .main{max-width:820px;margin:1.5rem auto 0;padding:0 2rem}
+  .qcard{background:var(--white);border:1px solid var(--rule);border-radius:8px;overflow:hidden;display:none}
+  .qcard.active{display:block}
+
+  .situation{background:#f0f3fa;border-left:4px solid var(--navy);border-radius:0 6px 6px 0;padding:1rem 1.1rem;margin:1.2rem 1.5rem 0;font-size:.875rem;line-height:1.72;color:var(--ink-2)}
+  .situation-label{font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-bottom:.55rem}
+  .situation p{margin-bottom:.5rem}
+  .situation p:last-child{margin-bottom:0}
+  .situation ul{margin:.35rem 0 .35rem 1.1rem}
+  .situation ul li{margin-bottom:.35rem}
+  .situation em{font-style:italic;color:var(--ink)}
+  .situation strong{font-weight:600;color:var(--ink)}
+
+  .qhead{padding:1.3rem 1.5rem .85rem}
+  .qnum{font-size:.72rem;font-weight:600;color:var(--ink-3);margin-bottom:.45rem;letter-spacing:.03em}
+  .qstem{font-family:"Crimson Pro",Georgia,serif;font-size:1.07rem;line-height:1.65;color:var(--ink)}
+  .qstem strong{font-weight:600}
+  .qstem em{font-style:italic}
+
+  .qbody{padding:.85rem 1.5rem 1.3rem}
+  .opt{display:flex;align-items:flex-start;gap:.7rem;padding:.65rem .85rem;border:1.5px solid var(--rule);border-radius:5px;margin-bottom:.45rem;cursor:pointer;transition:border-color .15s,background .15s;user-select:none;width:100%;text-align:left;background:var(--white);font-family:"Inter",sans-serif}
+  .opt:last-of-type{margin-bottom:0}
+  .opt:hover:not(.locked){border-color:#7b9de8;background:#f0f3fa}
+  .opt.sel{border-color:var(--navy);background:#edf0f9}
+  .opt.cor{border-color:var(--green);background:var(--green-lt)}
+  .opt.wrg{border-color:var(--red);background:var(--red-lt)}
+  .opt.locked{cursor:default}
+  .obadge{flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--rule);font-size:.7rem;font-weight:700;color:var(--ink-3);display:flex;align-items:center;justify-content:center;margin-top:.1rem;transition:all .15s}
+  .opt.sel .obadge{border-color:var(--navy);color:var(--navy)}
+  .opt.cor .obadge{border-color:var(--green);color:var(--green)}
+  .opt.wrg .obadge{border-color:var(--red);color:var(--red)}
+  .otext{font-size:.875rem;line-height:1.6;color:var(--ink-2);padding-top:.05rem}
+  .opt.cor .otext{color:var(--green);font-weight:500}
+  .opt.wrg .otext{color:var(--red)}
+
+  .acts{display:flex;align-items:center;gap:.7rem;margin-top:1rem;flex-wrap:wrap}
+  .bcheck{padding:.55rem 1.35rem;background:var(--navy);color:#fff;font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;transition:background .15s,opacity .15s;font-family:"Inter",sans-serif}
+  .bcheck:disabled{opacity:.3;cursor:not-allowed}
+  .bcheck:hover:not(:disabled){background:var(--navy-mid)}
+  .bnext{padding:.55rem 1.35rem;background:var(--gold);color:#fff;font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;display:none;font-family:"Inter",sans-serif;transition:background .15s}
+  .bnext:hover{background:#b07a20}
+  .rbadge{font-size:.74rem;font-weight:600;padding:.28rem .65rem;border-radius:3px;display:none}
+  .rbadge.ok{display:inline-block;background:var(--green-lt);color:var(--green)}
+  .rbadge.fail{display:inline-block;background:var(--red-lt);color:var(--red)}
+
+  .exp{display:none;margin-top:1rem;padding:.9rem 1rem .95rem;background:var(--bg);border-left:3px solid var(--gold);border-radius:0 4px 4px 0}
+  .exp.vis{display:block}
+  .explbl{font-size:.67rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin-bottom:.38rem}
+  .exptext{font-size:.855rem;line-height:1.7;color:var(--ink-2)}
+  .exptext strong{color:var(--ink);font-weight:600}
+  .exptext em{font-style:italic}
+
+  .final{display:none;background:var(--navy);color:#fff;border-radius:8px;padding:2.25rem 2rem;text-align:center;margin-top:1.5rem}
+  .final.vis{display:block}
+  .fscore{font-family:"Crimson Pro",serif;font-size:3.2rem;font-weight:600;color:var(--gold);line-height:1}
+  .flbl{font-size:.84rem;color:rgba(255,255,255,.5);margin:.3rem 0 1.2rem}
+  .fmsg{font-size:.82rem;color:rgba(255,255,255,.42);margin-bottom:1.5rem;max-width:400px;margin-left:auto;margin-right:auto}
+  .fgrid{display:flex;justify-content:center;gap:2rem;margin-bottom:1.5rem}
+  .fstat-n{font-size:1.8rem;font-weight:600}
+  .fstat-n.g{color:#6ee7a0}
+  .fstat-n.r{color:#f87171}
+  .fstat-l{font-size:.7rem;color:rgba(255,255,255,.35);margin-top:.15rem}
+  .breset{padding:.6rem 1.5rem;background:transparent;color:#fff;font-size:.8rem;font-weight:500;border:1.5px solid rgba(255,255,255,.28);border-radius:4px;cursor:pointer;font-family:"Inter",sans-serif;transition:background .15s}
+  .breset:hover{background:rgba(255,255,255,.08)}
+
+  .navlinks{max-width:820px;margin:2rem auto 0;padding:0 2rem;display:flex;justify-content:space-between;font-size:.78rem}
+  .navlinks a{color:var(--navy);text-decoration:none;font-weight:600}
+  .navlinks a:hover{text-decoration:underline}
+
+  @media(max-width:540px){
+    .hinner{grid-template-columns:1fr}
+    .hcode{display:none}
+    .main,.prog-wrap,.dots,.navlinks{padding:0 1rem}
+    .qhead,.qbody{padding-left:1rem;padding-right:1rem}
+    .situation{margin-left:1rem;margin-right:1rem}
+  }
+
+</style>
+</head>
+<body>
+
+<header class="exam-header">
+  <div class="hinner">
+    <div>
+      <p class="etag">EBR Secundaria &middot; Área: Inglés como Lengua Extranjera</p>
+      <h1 class="etitle">Clase 20 &mdash; Reading Sub-skills II</h1>
+      <p class="esub">Summarizing &middot; Paraphrasing &middot; Inferring Attitude &middot; Inferring/Interpreting Information &middot; Deducing Meaning &middot; Drawing Conclusions</p>
+      <div class="meta-row">
+        <span class="mpill">8 questions</span>
+        <span class="mpill">Ejercicios 17–24</span>
+        <span class="mpill">Grupo 3 de 4</span>
+        <span class="mpill">Read carefully before answering</span>
+      </div>
+    </div>
+    <div class="hcode">
+      <div class="code-box">
+        <div class="code-top">Serie B</div>
+        <div class="code-val">Grupo 3</div>
+        <div class="code-year">de 4</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="prog-wrap">
+  <div class="prog-top">
+    <span id="plbl">Question 1 of 8</span>
+    <span id="ppct">12%</span>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="pfill" style="width:12%"></div></div>
+</div>
+
+<div class="dots">
+  <div class="dot active" id="d1">1</div>
+  <div class="dot" id="d2">2</div>
+  <div class="dot" id="d3">3</div>
+  <div class="dot" id="d4">4</div>
+  <div class="dot" id="d5">5</div>
+  <div class="dot" id="d6">6</div>
+  <div class="dot" id="d7">7</div>
+  <div class="dot" id="d8">8</div>
+</div>
+
+<main class="main">
+
+<!-- Q1 -->
+<div class="qcard active" id="q1">
+  <div class="situation">
+    <div class="situation-label">Reading situation</div>
+    <p>While reading a short story, students encounter this sentence: “The office clock showed 7:30 PM. Carlos rubbed his tired eyes, looked at the mountains of unsigned documents on his desk, sighed deeply, and turned on his computer again.” Marcela asks: “Is Carlos about to leave his office or continue working? Why?”</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 1 &middot; Ejercicio 17 &middot; Inferring/Interpreting Info</p>
+    <p class="qstem">What type of reading capability does this question trigger?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q1','A')"><span class="obadge">a</span><span class="otext">Obtaining literal explicit data.</span></button>
+    <button class="opt" onclick="sel(this,'q1','B')"><span class="obadge">b</span><span class="otext">Inferring and interpreting information.</span></button>
+    <button class="opt" onclick="sel(this,'q1','C')"><span class="obadge">c</span><span class="otext">Skimming for global macro-gist.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q1-btn" disabled onclick="chk('q1','B',1)">Check answer</button>
+      <span class="rbadge" id="q1-rb"></span>
+      <button class="bnext" id="q1-nx" onclick="goTo(2)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q1-exp">
+      <p class="explbl">Correct answer: b &mdash; Justificación pedagógica</p>
+      <p class="exptext">La opción <strong>b</strong> es correcta. El texto no dice de forma explícita que Carlos va a trabajar horas extra; el alumno conecta las pistas (las 7:30 PM, montañas de documentos, encender la computadora de nuevo) para inferir e interpretar la información implícita de que continuará trabajando. <strong>(Nuttall, 2005)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q2 -->
+<div class="qcard" id="q2">
+  <div class="situation">
+    <div class="situation-label">Reading situation</div>
+    <p>A short narrative reads: “Elena packed sunscreen, a beach towel, and her snorkeling gear into a bright yellow suitcase before heading to the airport.” Octavio asks what readers can infer about Elena’s destination.</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 2 &middot; Ejercicio 18 &middot; Inferring/Interpreting Info</p>
+    <p class="qstem">What can readers infer about Elena’s destination?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q2','A')"><span class="obadge">a</span><span class="otext">She is traveling to a cold, mountainous region.</span></button>
+    <button class="opt" onclick="sel(this,'q2','B')"><span class="obadge">b</span><span class="otext">She is traveling to a coastal or tropical destination.</span></button>
+    <button class="opt" onclick="sel(this,'q2','C')"><span class="obadge">c</span><span class="otext">She is going on a business trip to a city office.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q2-btn" disabled onclick="chk('q2','B',2)">Check answer</button>
+      <span class="rbadge" id="q2-rb"></span>
+      <button class="bnext" id="q2-nx" onclick="goTo(3)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q2-exp">
+      <p class="explbl">Correct answer: b &mdash; Justificación pedagógica</p>
+      <p class="exptext">La opción <strong>b</strong> es correcta. Las pistas dispersas (protector solar, toalla de playa, equipo de snorkel) se conectan con esquemas de conocimiento previo del lector para deducir un destino costeño o tropical, sin que el texto lo afirme literalmente. <strong>(Nuttall, 2005)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q3 -->
+<div class="qcard" id="q3">
+  <div class="situation">
+    <div class="situation-label">Reading situation</div>
+    <p>A report states: “Since the new traffic light was installed at the intersection, the local hospital has recorded a 40% drop in emergency admissions related to vehicle collisions in that area.” Nélida asks her students what can be inferred from this information.</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 3 &middot; Ejercicio 19 &middot; Inferring/Interpreting Info</p>
+    <p class="qstem">What can be inferred from this information?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q3','A')"><span class="obadge">a</span><span class="otext">The traffic light had no effect on road safety.</span></button>
+    <button class="opt" onclick="sel(this,'q3','B')"><span class="obadge">b</span><span class="otext">The traffic light likely contributed to improved road safety at that intersection.</span></button>
+    <button class="opt" onclick="sel(this,'q3','C')"><span class="obadge">c</span><span class="otext">The hospital stopped treating traffic-related injuries altogether.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q3-btn" disabled onclick="chk('q3','B',3)">Check answer</button>
+      <span class="rbadge" id="q3-rb"></span>
+      <button class="bnext" id="q3-nx" onclick="goTo(4)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q3-exp">
+      <p class="explbl">Correct answer: b &mdash; Justificación pedagógica</p>
+      <p class="exptext">La opción <strong>b</strong> es correcta. Aunque el texto no afirma explícitamente una relación causal, el estudiante debe interpretar la correlación entre la instalación del semáforo y la reducción de admisiones para construir una inferencia razonable, sin caer en la sobregeneralización. <strong>(Nuttall, 2005)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q4 -->
+<div class="qcard" id="q4">
+  <div class="situation">
+    <div class="situation-label">Reading situation</div>
+    <p>A dialogue reads: “— Did you finish the report? — Well, I started it around midnight and my laptop crashed twice.” Ruperto asks his students what can be inferred about whether the report was finished.</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 4 &middot; Ejercicio 20 &middot; Inferring/Interpreting Info</p>
+    <p class="qstem">What can be inferred about whether the report was finished?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q4','A')"><span class="obadge">a</span><span class="otext">The report was definitely finished on time.</span></button>
+    <button class="opt" onclick="sel(this,'q4','B')"><span class="obadge">b</span><span class="otext">The indirect answer suggests the report was probably not finished, without saying so directly.</span></button>
+    <button class="opt" onclick="sel(this,'q4','C')"><span class="obadge">c</span><span class="otext">The question was not related to the report at all.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q4-btn" disabled onclick="chk('q4','B',4)">Check answer</button>
+      <span class="rbadge" id="q4-rb"></span>
+      <button class="bnext" id="q4-nx" onclick="goTo(5)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q4-exp">
+      <p class="explbl">Correct answer: b &mdash; Justificación pedagógica</p>
+      <p class="exptext">La opción <strong>b</strong> es correcta. La respuesta evasiva, que describe dificultades en lugar de confirmar la finalización, es una pista pragmática que el lector debe interpretar para inferir que el informe probablemente no se completó, sin que esto se declare textualmente. <strong>(Nuttall, 2005)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q5 -->
+<div class="qcard" id="q5">
+  <div class="situation">
+    <div class="situation-label">Reading situation</div>
+    <p>A text about a company states: “Since the merger, three of the five founding members have resigned, and the company’s newsletter has stopped mentioning the original mission statement.” Zoila asks what can be inferred about the company’s internal situation.</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 5 &middot; Ejercicio 21 &middot; Inferring/Interpreting Info</p>
+    <p class="qstem">What can be inferred about the company’s internal situation?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q5','A')"><span class="obadge">a</span><span class="otext">Everything is running smoothly and according to the original plan.</span></button>
+    <button class="opt" onclick="sel(this,'q5','B')"><span class="obadge">b</span><span class="otext">There are likely internal tensions or a shift away from the founders’ original vision.</span></button>
+    <button class="opt" onclick="sel(this,'q5','C')"><span class="obadge">c</span><span class="otext">The company has closed down completely.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q5-btn" disabled onclick="chk('q5','B',5)">Check answer</button>
+      <span class="rbadge" id="q5-rb"></span>
+      <button class="bnext" id="q5-nx" onclick="goTo(6)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q5-exp">
+      <p class="explbl">Correct answer: b &mdash; Justificación pedagógica</p>
+      <p class="exptext">La opción <strong>b</strong> es correcta. El estudiante debe combinar dos datos dispersos (renuncias de fundadores + desaparición de la misión original en el boletín) con su conocimiento previo sobre dinámicas organizacionales, para inferir una posible tensión interna, sin que el texto lo declare abiertamente. <strong>(Nuttall, 2005)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q6 -->
+<div class="qcard" id="q6">
+  <div class="situation">
+    <div class="situation-label">Read the following situation and answer the question below</div>
+    <p>Aníbal’s students read a text about four exchange students and their favorite ways to practice English outside class. At another stage, Aníbal gives each student a chart with these activities: watching movies in English, chatting with pen pals online, listening to English podcasts, and reading comic books in English. Then he gives the following instructions: “Read the text again, and based on the information, decide which activity best matches each exchange student’s personality and interests. Write the person’s name next to each activity.”</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 6 &middot; Ejercicio 22 &middot; Inferring/Interpreting Info</p>
+    <p class="qstem">Which reading skill is NOT promoted in the activity above?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q6','A')"><span class="obadge">a</span><span class="otext">Ordering.</span></button>
+    <button class="opt" onclick="sel(this,'q6','B')"><span class="obadge">b</span><span class="otext">Scanning.</span></button>
+    <button class="opt" onclick="sel(this,'q6','C')"><span class="obadge">c</span><span class="otext">Inferring information.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q6-btn" disabled onclick="chk('q6','A',6)">Check answer</button>
+      <span class="rbadge" id="q6-rb"></span>
+      <button class="bnext" id="q6-nx" onclick="goTo(7)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q6-exp">
+      <p class="explbl">Correct answer: a &mdash; Justificación pedagógica</p>
+      <p class="exptext">La opción <strong>a</strong> es correcta porque <em>ordering</em> (ordenamiento secuencial) implica organizar eventos, párrafos o ideas en un orden lógico o cronológico, habilidad que no se usa en ningún momento de esta actividad. En cambio, la actividad sí promueve <em>scanning</em> (b), porque los estudiantes deben rastrear el texto para localizar información sobre cada estudiante, y también promueve <em>inferring information</em> (c), porque decidir qué actividad encaja mejor con la personalidad de cada uno exige interpretar información implícita sobre sus gustos. <strong>(Nuttall, 2005)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q7 -->
+<div class="qcard" id="q7">
+  <div class="situation">
+    <div class="situation-label">Reading situation</div>
+    <p>In a reading passage about history, students find the sentence: “The ancient kingdom was completely invulnerable to external attacks because it was surrounded by massive stone walls and protected by a professional army of ten thousand soldiers.” A student asks Wilfredo what “invulnerable” means.</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 7 &middot; Ejercicio 23 &middot; Deducing Meaning</p>
+    <p class="qstem">To follow a constructivist approach, how should the teacher scaffold this?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q7','A')"><span class="obadge">a</span><span class="otext">Say: “The text states the kingdom had massive stone walls and a professional army to protect it from external attacks. Based on these defensive elements, can it be easily damaged or is it safe?”</span></button>
+    <button class="opt" onclick="sel(this,'q7','B')"><span class="obadge">b</span><span class="otext">Pause the class immediately, write “Invulnerable” on the board, and tell the student to copy the Spanish translation.</span></button>
+    <button class="opt" onclick="sel(this,'q7','C')"><span class="obadge">c</span><span class="otext">Ignore the student’s question and move on to the next paragraph.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q7-btn" disabled onclick="chk('q7','A',7)">Check answer</button>
+      <span class="rbadge" id="q7-rb"></span>
+      <button class="bnext" id="q7-nx" onclick="goTo(8)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q7-exp">
+      <p class="explbl">Correct answer: a &mdash; Justificación pedagógica</p>
+      <p class="exptext">La opción <strong>a</strong> es correcta. El docente constructivista actúa como mediador y aprovecha las pistas explicativas que el mismo texto provee para guiar al estudiante a deducir el significado por contexto de forma autónoma, en lugar de entregar la traducción. <strong>(Wallace, 1992)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q8 -->
+<div class="qcard" id="q8">
+  <div class="situation">
+    <div class="situation-label">Reading situation</div>
+    <p>In a text about health, students find the sentence: “While some people remain completely sedentary, spending hours sitting on a couch, others are highly active and exercise every morning.” Consuelo points to the connector “while” and asks: “If ‘active’ is the opposite, what does ‘sedentary’ mean?”</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 8 &middot; Ejercicio 24 &middot; Deducing Meaning</p>
+    <p class="qstem">What capability is being developed here?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q8','A')"><span class="obadge">a</span><span class="otext">Predicting narrative content via top-down processing.</span></button>
+    <button class="opt" onclick="sel(this,'q8','B')"><span class="obadge">b</span><span class="otext">Deducing meaning from contextual and contrast clues.</span></button>
+    <button class="opt" onclick="sel(this,'q8','C')"><span class="obadge">c</span><span class="otext">Structural morphological decoding of nouns.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q8-btn" disabled onclick="chk('q8','B',8)">Check answer</button>
+      <span class="rbadge" id="q8-rb"></span>
+      <button class="bnext" id="q8-nx" onclick="showFinal()">See results &rarr;</button>
+    </div>
+    <div class="exp" id="q8-exp">
+      <p class="explbl">Correct answer: b &mdash; Justificación pedagógica</p>
+      <p class="exptext">La opción <strong>b</strong> es correcta. El conector de contraste “while” actúa como pista estructural que revela que “sedentary” funciona como opuesto directo de “active”, permitiendo deducir el significado semántico por contraste dentro del contexto. <strong>(Wallace, 1992)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- FINAL -->
+<div class="final" id="final">
+  <div class="fscore" id="fscore">&mdash; / 8</div>
+  <div class="flbl">Final result &middot; Ejercicios 17–24 &middot; Grupo 3 de 4</div>
+  <div class="fmsg" id="fmsg"></div>
+  <div class="fgrid">
+    <div><div class="fstat-n g" id="fok">0</div><div class="fstat-l">Correct</div></div>
+    <div><div class="fstat-n r" id="ferr">0</div><div class="fstat-l">Incorrect</div></div>
+  </div>
+  <button class="breset" onclick="resetAll()">Try again</button>
+</div>
+
+</main>
+
+<div class="navlinks">
+  <a href="ejercicios_grupo_2.html">&larr; Grupo 2 (Ejercicios 9–16)</a>
+  <a href="ejercicios_grupo_4.html">Grupo 4 (Ejercicios 25–32) &rarr;</a>
+</div>
+
+<script>
+const TOTAL = 8;
+const ans={};
+const cor={q1:"B",q2:"B",q3:"B",q4:"B",q5:"B",q6:"A",q7:"A",q8:"B"};
+
+function sel(el,qid,letter){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+  el.classList.add("sel");
+  ans[qid]=letter;
+  document.getElementById(qid+"-btn").disabled=false;
+}
+
+function chk(qid,correct,n){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.classList.add("locked");
+  const ch=ans[qid];
+  const isOk=ch===correct;
+  c.querySelectorAll(".opt").forEach(o=>{
+    o.classList.add("locked");
+    const l=o.querySelector(".obadge").textContent.trim().toUpperCase();
+    if(l===correct) o.classList.add("cor");
+    else if(l===ch&&!isOk) o.classList.add("wrg");
+  });
+  const rb=document.getElementById(qid+"-rb");
+  document.getElementById(qid+"-btn").style.display="none";
+  rb.textContent=isOk?"✓ Correct":"✗ Incorrect";
+  rb.className="rbadge "+(isOk?"ok":"fail");
+  document.getElementById(qid+"-exp").classList.add("vis");
+  document.getElementById(qid+"-nx").style.display="inline-block";
+  document.getElementById("d"+n).className="dot "+(isOk?"ok":"fail");
+}
+
+function goTo(n){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("q"+n).classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{
+    if(!d.classList.contains("ok")&&!d.classList.contains("fail"))
+      d.className="dot"+(i===n-1?" active":"");
+  });
+  const pct=Math.round(n/TOTAL*100);
+  document.getElementById("pfill").style.width=pct+"%";
+  document.getElementById("plbl").textContent="Question "+n+" of "+TOTAL;
+  document.getElementById("ppct").textContent=pct+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showFinal(){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("pfill").style.width="100%";
+  document.getElementById("plbl").textContent="Completed";
+  document.getElementById("ppct").textContent="100%";
+  let s=0;
+  Object.keys(cor).forEach(k=>{if(ans[k]===cor[k])s++;});
+  const e=TOTAL-s,pct=Math.round(s/TOTAL*100);
+  document.getElementById("fscore").textContent=s+" / "+TOTAL;
+  document.getElementById("fok").textContent=s;
+  document.getElementById("ferr").textContent=e;
+  const msgs=["Necesitas repasar estos sub-skills antes del examen.","Buen intento. Refuerza los conceptos donde tuviste errores.","Muy buen resultado. Repasa las preguntas que fallaste.","¡Puntaje perfecto! Dominas estos ejercicios."];
+  document.getElementById("fmsg").textContent=msgs[pct===100?3:pct>=80?2:pct>=60?1:0];
+  document.getElementById("final").classList.add("vis");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetAll(){
+  Object.keys(ans).forEach(k=>delete ans[k]);
+  for(let i=1;i<=TOTAL;i++){
+    const c=document.getElementById("q"+i);
+    c.classList.remove("locked","active");
+    c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel","cor","wrg","locked"));
+    const btn=c.querySelector(".bcheck");btn.disabled=true;btn.style.display="";
+    const rb=c.querySelector(".rbadge");rb.className="rbadge";rb.textContent="";
+    c.querySelector(".exp").classList.remove("vis");
+    c.querySelector(".bnext").style.display="none";
+  }
+  document.getElementById("q1").classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{d.className="dot"+(i===0?" active":"");});
+  document.getElementById("final").classList.remove("vis");
+  const pct0=Math.round(1/TOTAL*100);
+  document.getElementById("pfill").style.width=pct0+"%";
+  document.getElementById("plbl").textContent="Question 1 of "+TOTAL;
+  document.getElementById("ppct").textContent=pct0+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
